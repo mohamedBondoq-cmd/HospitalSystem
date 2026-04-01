@@ -1,0 +1,61 @@
+﻿@model HospitalSystem.Models.Appointment
+
+<div class="container mt-5 pt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 shadow-lg p-4 bg-white rounded-4">
+            <h2 class="text-center text-primary mb-4 border-bottom pb-2">Book Appointment</h2>
+
+            <form asp-action="Book" method="post">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Patient Name</label>
+                    <input asp-for="PatientName" class="form-control" placeholder="Enter your name" />
+                    <span asp-validation-for="PatientName" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Select Doctor</label>
+                    <select asp-for="DoctorId" class="form-select">
+                        <option value="">-- Choose Doctor --</option>
+                        @foreach (var doctor in ViewBag.Doctors)
+                        {
+                            <option value="@doctor.Id" selected="@(ViewBag.SelectedDoctorId == doctor.Id)">
+                                @doctor.Name (@doctor.Specialization)
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Appointment Date</label>
+                    <input asp-for="AppointmentDate" type="date" class="form-control" />
+                    <span asp-validation-for="AppointmentDate" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Available Time Slots</label>
+                    <select asp-for="AppointmentTime" class="form-select">
+                        @{
+                            DateTime start = DateTime.Today.AddHours(9);
+                            DateTime end = DateTime.Today.AddHours(16).AddMinutes(30);
+                            while (start <= end)
+                            {
+                                <option value="@start.ToString("hh:mm tt")">@start.ToString("hh:mm tt")</option>
+                                start = start.AddMinutes(30);
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="AppointmentTime" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 btn-lg shadow">Confirm Appointment</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    body {
+        background: url('/images/cover2.jpg') no-repeat center center fixed;
+        background-size: cover;
+    }
+</style>

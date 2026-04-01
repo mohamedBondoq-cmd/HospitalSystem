@@ -1,0 +1,104 @@
+﻿@model List<Doctor>
+
+@{
+    ViewData["Title"] = "Our Doctors";
+}
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4 text-white shadow-text">Our Doctors</h2>
+
+    <form asp-controller="Doctor" asp-action="Index" method="get" class="row g-3 mb-5 p-4 bg-light rounded shadow-sm">
+        <div class="col-md-4">
+            <input type="text" name="DoctorName" value="@ViewBag.DoctorName" class="form-control" placeholder="Search by name">
+        </div>
+        <div class="col-md-4">
+            <input type="text" name="Specialization" value="@ViewBag.Specialization" class="form-control" placeholder="Search by specialization">
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Filter</button>
+        </div>
+        <div class="col-md-2">
+            <a asp-action="Index" class="btn btn-secondary w-100">Reset</a>
+        </div>
+    </form>
+
+    <div class="row">
+        @if (Model.Any())
+        {
+            @foreach (var doctor in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 text-center shadow-sm border-0">
+                        <img src="~/images/@doctor.Iamge"
+                             class="card-img-top mx-auto mt-3 rounded"
+                             style="width: 200px; height: 200px; object-fit: cover;"
+                             alt="@doctor.Name">
+                        <div class="card-body">
+                            <h5 class="card-title">@doctor.Name</h5>
+                            <p class="card-text text-muted">@doctor.Specialization</p>
+                            <a asp-controller="Appointment" asp-action="Book" asp-route-doctorId="@doctor.Id" class="btn btn-primary px-4">
+                                Make Appointment
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 text-center">
+                <div class="alert alert-info">No doctors found matching your search.</div>
+            </div>
+        }
+    </div>
+
+    @if (ViewBag.TotalPages > 1)
+    {
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item @(ViewBag.CurrentPage == 1 ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-page="@(ViewBag.CurrentPage - 1)"
+                       asp-route-DoctorName="@ViewBag.DoctorName"
+                       asp-route-Specialization="@ViewBag.Specialization">Previous</a>
+                </li>
+
+                @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                {
+                    <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                        <a class="page-link" asp-action="Index"
+                           asp-route-page="@i"
+                           asp-route-DoctorName="@ViewBag.DoctorName"
+                           asp-route-Specialization="@ViewBag.Specialization">@i</a>
+                    </li>
+                }
+
+                <li class="page-item @(ViewBag.CurrentPage == ViewBag.TotalPages ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-page="@(ViewBag.CurrentPage + 1)"
+                       asp-route-DoctorName="@ViewBag.DoctorName"
+                       asp-route-Specialization="@ViewBag.Specialization">Next</a>
+                </li>
+            </ul>
+        </nav>
+    }
+</div>
+
+<style>
+    body {
+        background: url('/images/cover2.jpg') no-repeat center center fixed;
+        background-size: cover;
+    }
+
+    .shadow-text {
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .card {
+        transition: transform 0.3s;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+</style>
